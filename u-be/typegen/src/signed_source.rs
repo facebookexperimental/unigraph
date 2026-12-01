@@ -39,7 +39,7 @@ pub fn sign(content: String) -> String {
         },
     };
 
-    let signature = format!("SignedSource<<{:x}>>", Md5::digest(with_token.as_bytes()));
+    let signature = format!("SignedSource<<{}>>", hex::encode(Md5::digest(with_token.as_bytes())));
     with_token.replace(SIGNING_TOKEN, &signature)
 }
 
