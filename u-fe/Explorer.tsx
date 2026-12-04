@@ -1,6 +1,13 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 
-import { Suspense, useCallback, useMemo, useRef, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -181,6 +188,9 @@ export interface ExplorerProps {
   resolve_extensions?: ExplorerExtensionsResolver;
   initialSearchParams?: Record<string, string>;
   onSearchParamsChange?: (params: Record<string, string>) => void;
+  /** Optional controlled state for custom `PanelTabPlugin` selection. */
+  selected_custom_panel?: string | null;
+  on_selected_custom_panel_change?: (panelId: string | null) => void;
 }
 
 interface ResolvedPanel {
@@ -213,6 +223,10 @@ import {
 import { PluginsContextProvider } from "./context/PluginsContext";
 import { ResolvedSourceContextProvider } from "./context/ResolvedSourceContext";
 import { parseGraphKey } from "./lib/graphKey";
+import {
+  resolveSelectedSidebarPanel,
+  selectSidebarPanelTab,
+} from "./lib/sidebarSelection";
 import {
   SelectedNodesContextProvider,
   useSelectedNodes,
@@ -341,6 +355,8 @@ function ExplorerImpl(props: {
   panels?: PanelTabPlugin[];
   hidden_panels?: BuiltinSidebarPanel[];
   plugins?: ExplorerPlugins;
+  selected_custom_panel?: string | null;
+  on_selected_custom_panel_change?: (panelId: string | null) => void;
 }) {
   const {
     source,
@@ -351,6 +367,8 @@ function ExplorerImpl(props: {
     panels: customPanels,
     hidden_panels,
     plugins,
+    selected_custom_panel,
+    on_selected_custom_panel_change,
   } = props;
   const { base_gqc_l, base_gqc_r } = config ?? {};
 
@@ -457,6 +475,10 @@ function ExplorerImpl(props: {
                                 homeHref={home_href}
                                 panels={resolvedPanels}
                                 source={source}
+                                selectedCustomPanel={selected_custom_panel}
+                                onSelectedCustomPanelChange={
+                                  on_selected_custom_panel_change
+                                }
                               />
                             </MinCutContextProvider>
                           </SelectedPathContextProvider>
@@ -478,13 +500,24 @@ function Page({
   homeHref,
   panels,
   source,
+  selectedCustomPanel: controlledCustomPanel,
+  onSelectedCustomPanelChange,
 }: {
   homeHref?: string;
   panels: ResolvedPanel[];
   source: ExplorerGraphSource;
+  selectedCustomPanel?: string | null;
+  onSelectedCustomPanelChange?: (panelId: string | null) => void;
 }) {
   const [nativeGraphL, nativeGraphR] = useNativeGraphs();
-  const [settings] = useGraphSettings();
+  const [settings, setSettings] = useGraphSettings();
+  const [uncontrolledCustomPanel, setUncontrolledCustomPanel] = useState<
+    string | null
+  >(null);
+  const customSelectedPanel =
+    controlledCustomPanel !== undefined
+      ? controlledCustomPanel
+      : uncontrolledCustomPanel;
   const [selectedNodes] = useSelectedNodes();
   const portalRef = usePortalContainer();
   const [debugMode] = useDebugMode();
@@ -495,8 +528,42 @@ function Page({
     [panels, debugMode],
   );
 
-  const selectedSidebarPanel =
-    settings.ui_settings?.selected_sidebar_panel ?? "None";
+  const builtinSelectedPanel = settings.ui_settings?.selected_sidebar_panel;
+  const selectedSidebarPanel = resolveSelectedSidebarPanel(
+    builtinSelectedPanel,
+    customSelectedPanel,
+  );
+
+  const onSelectPanelTab = useCallback(
+    (tabName: string) => {
+      const { nextCustomPanelId, nextBuiltinPanel } = selectSidebarPanelTab(
+        tabName,
+        builtinSelectedPanel,
+        customSelectedPanel,
+      );
+      if (controlledCustomPanel === undefined) {
+        setUncontrolledCustomPanel(nextCustomPanelId);
+      }
+      onSelectedCustomPanelChange?.(nextCustomPanelId);
+      if (nextBuiltinPanel != null) {
+        setSettings({
+          ...settings,
+          ui_settings: {
+            ...settings.ui_settings,
+            selected_sidebar_panel: nextBuiltinPanel,
+          },
+        });
+      }
+    },
+    [
+      builtinSelectedPanel,
+      controlledCustomPanel,
+      customSelectedPanel,
+      onSelectedCustomPanelChange,
+      settings,
+      setSettings,
+    ],
+  );
 
   const panelTab =
     visiblePanels.find((p) => p.id === selectedSidebarPanel)?.render() ?? null;
@@ -532,6 +599,7 @@ function Page({
     >
       <Sidebar
         selectedPanelTab={selectedSidebarPanel}
+        onSelectPanelTab={onSelectPanelTab}
         homeHref={homeHref}
         panels={visiblePanels}
         source={source}

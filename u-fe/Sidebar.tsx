@@ -2,21 +2,21 @@
 
 import { Home, Wrench } from "lucide-react";
 import type { ExplorerGraphSource, PanelTabPlugin } from "./Explorer";
-import type { SidebarPanel } from "./__generated__/ts/SidebarPanel";
 import UTooltip from "./components/UTooltip";
 import { Button } from "./components/ui/button";
 import { useDebugMode } from "./context/DebugModeContext";
-import { useGraphSettings } from "./context/GraphSettingsContext";
 import { useTwinGraph } from "./context/NativeGraphContext";
 import CopyGqcKeyButton from "./sidebar_panels/CopyGqcKeyButton";
 
 export default function Sidebar({
   selectedPanelTab,
+  onSelectPanelTab,
   homeHref,
   panels,
   source,
 }: {
   selectedPanelTab: string;
+  onSelectPanelTab: (tabName: string) => void;
   homeHref?: string;
   panels: PanelTabPlugin[];
   source: ExplorerGraphSource;
@@ -42,6 +42,7 @@ export default function Sidebar({
               tabName={panel.id}
               label={panel.tooltip ?? panel.id}
               selectedPanelTab={selectedPanelTab}
+              onSelect={onSelectPanelTab}
             >
               {panel.icon}
               <span className="sm:hidden">{panel.tooltip ?? panel.id}</span>
@@ -77,15 +78,16 @@ function TabSelector({
   tabName,
   label,
   selectedPanelTab,
+  onSelect,
   children,
 }: {
   tabName: string;
   label: string;
   selectedPanelTab: string;
+  onSelect: (tabName: string) => void;
   children: React.ReactNode;
 }) {
   const selected = selectedPanelTab === tabName;
-  const [settings, setSettings] = useGraphSettings();
 
   return (
     <Button
@@ -93,17 +95,7 @@ function TabSelector({
       aria-pressed={selected}
       className="cursor-pointer shrink-0"
       variant={selected ? "default" : "ghost"}
-      onClick={() => {
-        setSettings({
-          ...settings,
-          ui_settings: {
-            ...settings.ui_settings,
-            selected_sidebar_panel: selected
-              ? "None"
-              : (tabName as SidebarPanel),
-          },
-        });
-      }}
+      onClick={() => onSelect(tabName)}
     >
       {children}
     </Button>
