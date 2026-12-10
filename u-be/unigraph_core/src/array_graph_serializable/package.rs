@@ -1260,11 +1260,11 @@ mod tests {
   "self_reference": "_manifest.json",
   "stats": {
     "total_blobs": 20,
-    "total_size_bytes": 682,
+    "total_size_bytes": 677,
     "blob_sizes_bytes": {
-      "csr_edges_chunk_0": 36,
+      "csr_edges_chunk_0": 32,
       "csr_edges_chunk_1": 26,
-      "csr_offsets_chunk_0": 35,
+      "csr_offsets_chunk_0": 34,
       "csr_offsets_chunk_1": 27,
       "edge_metadata_chunk_0": 48,
       "edge_metadata_chunk_1": 59,

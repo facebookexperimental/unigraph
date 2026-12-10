@@ -27,12 +27,8 @@ async fn store_and_fetch_configs() -> Result<()> {
         })
     );
 
-    let keys_str = format!(
-        "tvc_key: {}\ngqc_key: {}",
-        put.traversal_configs[0], put.graph_query_configs[0]
-    );
-    // TVC key is stable. GQC key changes because the stored form changed.
-    assert!(keys_str.starts_with("tvc_key: tvc_f044e82cdcb5dff6"));
+    // The key hashes the stored zstd bytes, so encoder changes can move it.
+    assert_eq!(put.traversal_configs[0].to_string(), "tvc_12c2d4f82c14d940");
     let gqc_key_str = put.graph_query_configs[0].to_string();
     assert!(gqc_key_str.starts_with("gqc_"));
 

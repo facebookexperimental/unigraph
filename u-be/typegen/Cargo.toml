@@ -10,7 +10,7 @@ repository = "https://github.com/facebookexperimental/unigraph"
 license = "MIT"
 
 [dependencies]
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 hex = { version = "0.4.3", features = ["alloc"] }
 md-5 = "0.11.0"
 serde = { version = "1.0.229", features = ["derive", "rc"] }

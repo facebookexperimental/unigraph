@@ -17,8 +17,8 @@ name = "unigraph_cli"
 path = "src/main.rs"
 
 [dependencies]
-anyhow = "1.0.104"
-clap = { version = "4.6.2", features = ["derive", "env", "string", "unicode", "wrap_help"] }
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "env", "string", "unicode", "wrap_help"] }
 crossterm = { version = "0.29", features = ["event-stream", "serde"] }
 dirs = "7.0"
 ll = "10.0.0"

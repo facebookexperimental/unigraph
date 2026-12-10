@@ -10,10 +10,10 @@ repository = "https://github.com/facebookexperimental/unigraph"
 license = "MIT"
 
 [dependencies]
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 serde = { version = "1.0.229", features = ["derive", "rc"] }
 serde_json = { version = "1.0.157", features = ["alloc", "float_roundtrip", "raw_value", "unbounded_depth"] }
 unigraph_core = { version = "0.1.1-alpha.0", path = "../unigraph_core" }
 unigraph_storage_core = { version = "0.1.1-alpha.0", path = "../unigraph_storage_core" }
 unigraph_timestamp = { version = "0.1.1-alpha.0", path = "../unigraph_timestamp" }
-zstd = { version = "0.14.3", features = ["experimental", "zstdmt"] }
+zstd = { version = "0.14.5", features = ["experimental", "zstdmt"] }

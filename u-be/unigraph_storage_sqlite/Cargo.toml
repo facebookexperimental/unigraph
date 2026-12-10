@@ -10,7 +10,7 @@ repository = "https://github.com/facebookexperimental/unigraph"
 license = "MIT"
 
 [dependencies]
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 async-trait = "0.1.92"
 ll = "10.0.0"
 rusqlite = { version = "0.40.0", features = ["bundled"] }
