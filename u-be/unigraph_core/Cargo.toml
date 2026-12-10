@@ -17,9 +17,9 @@ fst = "0.4"
 ll = "10.0.0"
 log = { version = "0.4.35", features = ["kv_unstable", "kv_unstable_std"] }
 percent-encoding = "2.1"
-rayon = "1.11.0"
+rayon = "1.12.0"
 readonly = "0.2.14"
-regex = "1.13.1"
+regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive", "rc"] }
 serde_json = { version = "1.0.157", features = ["alloc", "float_roundtrip", "raw_value", "unbounded_depth"] }
 typegen = { version = "0.1.1-alpha.0", path = "../typegen" }
