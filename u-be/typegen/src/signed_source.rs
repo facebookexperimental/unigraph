@@ -6,8 +6,8 @@
 //! carry a SignedSource signature so that manual edits are detected by lint.
 //!
 //! [`sign`] takes fully-assembled file content whose header contains a plain
-//! `@generated` (or `@partially-generated`) marker, upgrades that marker to
-//! `@generated SignedSource<<md5>>`, and returns the signed content. The MD5 is
+//! generated (or partially-generated) marker, upgrades that marker to its
+//! `SignedSource<<md5>>` form, and returns the signed content. The MD5 is
 //! computed over the content with the canonical signing token in place, so the
 //! result verifies against the `signedsources` crate.
 
@@ -22,14 +22,14 @@ pub const SIGNING_TOKEN: &str = "<<SignedSource::*O*zOeWoEQle#+L!plEphiEmie@IsG>
 /// The shape of an already-applied signature, used to avoid double-signing.
 const SIGNATURE_PREFIX: &str = " SignedSource<<";
 
-/// Markers that indicate a file should be signed. `@partially-generated` is
-/// checked first because `@generated` is otherwise a substring-free match.
-const MARKERS: &[&str] = &["@partially-generated", "@generated"];
+/// Markers that indicate a file should be signed. The partially-generated marker
+/// is checked first because the generated marker is otherwise a substring-free match.
+const MARKERS: &[&str] = &["\x40partially-generated", "\x40generated"];
 
 /// Sign `content` if it carries an unsigned generated marker.
 ///
-/// Returns `content` unchanged when there is no `@generated` /
-/// `@partially-generated` marker, or when it is already signed.
+/// Returns `content` unchanged when there is no generated /
+/// partially-generated marker, or when it is already signed.
 pub fn sign(content: String) -> String {
     let with_token = match content.find(SIGNING_TOKEN) {
         Some(_) => content,
@@ -39,7 +39,10 @@ pub fn sign(content: String) -> String {
         },
     };
 
-    let signature = format!("SignedSource<<{}>>", hex::encode(Md5::digest(with_token.as_bytes())));
+    let signature = format!(
+        "SignedSource<<{}>>",
+        hex::encode(Md5::digest(with_token.as_bytes()))
+    );
     with_token.replace(SIGNING_TOKEN, &signature)
 }
 
@@ -86,10 +89,10 @@ mod tests {
 
     #[test]
     fn test_signs_generated_marker() {
-        let content = " * @generated\nbody\n".to_string();
+        let content = " * \x40generated\nbody\n".to_string();
         let signed = sign(content);
 
-        assert!(signed.contains(" * @generated SignedSource<<"));
+        assert!(signed.contains(" * \x40generated SignedSource<<"));
         let hash = extract_md5(&signed);
         assert_eq!(hash.len(), 32);
         assert!(
@@ -100,18 +103,18 @@ mod tests {
 
     #[test]
     fn test_signs_partially_generated_marker() {
-        let content = "// @partially-generated\nbody\n".to_string();
+        let content = "// \x40partially-generated\nbody\n".to_string();
         let signed = sign(content);
-        assert!(signed.contains("// @partially-generated SignedSource<<"));
+        assert!(signed.contains("// \x40partially-generated SignedSource<<"));
     }
 
     #[test]
     fn test_does_not_touch_other_at_tags() {
-        let content = " * @flow\n * @generated\n * @codegen-command: foo\n".to_string();
+        let content = " * @flow\n * \x40generated\n * @codegen-command: foo\n".to_string();
         let signed = sign(content);
         assert!(signed.contains(" * @flow\n"));
         assert!(signed.contains(" * @codegen-command: foo\n"));
-        assert!(signed.contains(" * @generated SignedSource<<"));
+        assert!(signed.contains(" * \x40generated SignedSource<<"));
     }
 
     #[test]
@@ -123,8 +126,8 @@ mod tests {
 
     #[test]
     fn test_signature_changes_with_content() {
-        let a = sign(" * @generated\npayload a\n".to_string());
-        let b = sign(" * @generated\npayload b\n".to_string());
+        let a = sign(" * \x40generated\npayload a\n".to_string());
+        let b = sign(" * \x40generated\npayload b\n".to_string());
         assert_ne!(extract_md5(&a), extract_md5(&b));
     }
 }
