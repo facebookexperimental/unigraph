@@ -12,7 +12,7 @@ license = "MIT"
 [dependencies]
 anyhow = "1.0.105"
 chrono = { version = "0.4.45", features = ["clock", "serde", "std"], default-features = false }
-serde = { version = "1.0.229", features = ["derive", "rc"] }
+serde = { version = "1.0.230", features = ["derive", "rc"] }
 
 [dev-dependencies]
 k9 = { git = "https://github.com/boujeepossum/k9", rev = "db63bcd7f6766051f3767b48b5e05cf1f8fffc7c", features = ["regex"] }
