@@ -11,7 +11,7 @@ license = "MIT"
 
 [dependencies]
 anyhow = "1.0.105"
-lru = { version = "0.19.2", default-features = false }
+lru = { version = "0.19.3", default-features = false }
 tokio = { version = "1.55.0", features = ["full", "test-util", "tracing"] }
 
 [dev-dependencies]
